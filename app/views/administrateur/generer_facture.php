@@ -1,0 +1,275 @@
+<!-- app/views/administrateur/generer_facture.php -->
+<?php include __DIR__ . '/../partials/flash.php'; ?>
+<?php
+$titre = "Générer facture - MediTrace";
+$current_page = $_GET['p'] ?? 'administrateur/dashboard';
+ob_start();
+?>
+
+<style>
+    .sidebar-item {
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .sidebar-item:hover {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border-left: 3px solid #0d6b4e;
+        padding-left: 1rem;
+    }
+
+    .sidebar-item.active {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        border-left: 3px solid #0d6b4e;
+        color: #0d6b4e;
+        font-weight: 600;
+    }
+</style>
+
+<div class="flex">
+    <aside class="w-72 bg-white shadow-2xl min-h-screen sticky top-0 z-10">
+        <div class="p-6 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-hospital-user text-white text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-bold text-gray-800">Medi<span class="text-green-700">Trace</span></span>
+                    <p class="text-xs text-gray-400">Gestion Hospitalière</p>
+                </div>
+            </div>
+            <div class="mt-6 p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl">
+                <p class="text-xs text-gray-400">Connecté en tant que</p>
+                <p class="text-sm font-semibold text-gray-800"><?= htmlspecialchars($_SESSION['user']['nom'] ?? 'Administrateur') ?></p>
+                <span class="inline-block mt-1 px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                    <i class="fas fa-shield-alt text-xs mr-1"></i>Administrateur
+                </span>
+            </div>
+        </div>
+
+        <nav class="p-4">
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Menu principal
+            </p>
+
+            <a href="index.php?p=administrateur/dashboard" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/dashboard' ? 'active' : '' ?>">
+                <i class="fas fa-chart-line w-5"></i>
+                <span>Tableau de bord</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Gestion des patients
+            </p>
+
+            <a href="index.php?p=administrateur/enregistrer_patient" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/enregistrer_patient' ? 'active' : '' ?>">
+                <i class="fas fa-user-plus w-5"></i>
+                <span>Enregistrer patient</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Gestion des chambres
+            </p>
+
+            <a href="index.php?p=administrateur/affecter_chambre" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/affecter_chambre' ? 'active' : '' ?>">
+                <i class="fas fa-bed w-5"></i>
+                <span>Affecter chambre</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Gestion financière
+            </p>
+
+            <a href="index.php?p=administrateur/generer_facture" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/generer_facture' ? 'active' : '' ?>">
+                <i class="fas fa-file-invoice w-5"></i>
+                <span>Générer facture</span>
+            </a>
+
+            <a href="index.php?p=administrateur/enregistrer_paiement" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/enregistrer_paiement' ? 'active' : '' ?>">
+                <i class="fas fa-credit-card w-5"></i>
+                <span>Enregistrer paiement</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Gestion du personnel
+            </p>
+
+            <a href="index.php?p=administrateur/gerer_personnel" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/gerer_personnel' ? 'active' : '' ?>">
+                <i class="fas fa-users w-5"></i>
+                <span>Gérer personnel</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Planification
+            </p>
+
+            <a href="index.php?p=administrateur/planifier_rendezvous" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/planifier_rendezvous' ? 'active' : '' ?>">
+                <i class="fas fa-calendar-alt w-5"></i>
+                <span>Planifier rendez-vous</span>
+            </a>
+
+            <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-3 mt-5 px-3">
+                <i class="fas fa-circle mr-1 text-[8px]"></i> Rapports
+            </p>
+
+            <a href="index.php?p=administrateur/statistiques" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-700 mb-1 <?= $current_page == 'administrateur/statistiques' ? 'active' : '' ?>">
+                <i class="fas fa-chart-bar w-5"></i>
+                <span>Statistiques</span>
+            </a>
+
+            <div class="border-t border-gray-100 my-5"></div>
+
+            <a href="index.php?p=connexion/logout" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 mb-1">
+                <i class="fas fa-sign-out-alt w-5"></i>
+                <span>Déconnexion</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex items-center gap-2 text-sm mb-6">
+                <i class="fas fa-file-invoice text-gray-400 text-xs"></i>
+                <span class="text-gray-800 font-semibold">Générer facture</span>
+                <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                <span class="text-gray-500">Facturation</span>
+            </div>
+
+            <div class="bg-gradient-to-r from-green-700 to-green-600 rounded-2xl p-6 mb-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-10 -mb-10"></div>
+                <div class="relative z-10">
+                    <h1 class="text-2xl md:text-3xl font-bold">Génération de factures</h1>
+                    <p class="text-green-100 mt-2">Créez des factures pour les prestations médicales</p>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-6">
+                <!-- Formulaire -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100 bg-gray-50">
+                        <h3 class="font-semibold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-plus-circle text-green-600"></i>
+                            Nouvelle facture
+                        </h3>
+                    </div>
+                    <div class="p-5">
+                        <form method="POST">
+                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf_token ?? $_SESSION['csrf_token'] ?? '') ?>">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-user mr-1 text-gray-400"></i>Patient *
+                                </label>
+                                <select name="patient" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                                    <option value="">Sélectionner un patient</option>
+                                    <?php foreach ($patients ?? [] as $p): ?> <option value="<?= $p['id'] ?>"><?= htmlspecialchars($p['nom'] . ' ' . $p['prenom']) ?> (ID: #<?= $p['id'] ?>)</option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-stethoscope mr-1 text-gray-400"></i>Type de prestation *
+                                </label>
+                                <select name="type_prestation" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                                    <option value="">Sélectionner une prestation</option>
+                                    <option value="Consultation">Consultation</option>
+                                    <option value="Hospitalisation">Hospitalisation</option>
+                                    <option value="Examen médical">Examen médical</option>
+                                    <option value="Analyse laboratoire">Analyse laboratoire</option>
+                                    <option value="Chirurgie">Chirurgie</option>
+                                    <option value="Pharmacie">Pharmacie</option>
+                                    <option value="Imagerie médicale">Imagerie médicale</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-align-left mr-1 text-gray-400"></i>Description
+                                </label>
+                                <textarea name="description" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" rows="3" placeholder="Détails de la prestation..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">
+                                    <i class="fas fa-money-bill-wave mr-1 text-gray-400"></i>Montant *
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">FCFA</span>
+                                    <input type="number" step="0.01" name="montant" class="w-full pl-16 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="0.00" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-green-700 text-white py-2.5 px-4 rounded-lg font-medium hover:from-green-700 hover:to-green-800 transition shadow-md">
+                                <i class="fas fa-file-invoice-dollar mr-2"></i>Générer la facture
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Liste des factures -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="px-5 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <h3 class="font-semibold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-list text-green-600"></i>
+                            Factures générées
+                        </h3>
+                        <span class="text-xs text-gray-500 bg-gray-200 px-2 py-1 rounded-full">
+                            <i class="fas fa-file-invoice mr-1"></i><?= count($factures ?? []) ?> factures
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-gray-600 font-medium"><i class="fas fa-user mr-1"></i>Patient</th>
+                                    <th class="px-4 py-3 text-left text-gray-600 font-medium"><i class="fas fa-stethoscope mr-1"></i>Prestation</th>
+                                    <th class="px-4 py-3 text-left text-gray-600 font-medium"><i class="fas fa-money-bill mr-1"></i>Montant</th>
+                                    <th class="px-4 py-3 text-left text-gray-600 font-medium"><i class="fas fa-circle mr-1"></i>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <?php foreach (($factures ?? []) as $f): ?>
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-4 py-3 font-medium text-gray-800"><?= htmlspecialchars($f['patient_nom'] . ' ' . $f['patient_prenom']) ?></td>
+                                        <td class="px-4 py-3 text-gray-600"><?= htmlspecialchars($f['type_prestation']) ?></td>
+                                        <td class="px-4 py-3 font-semibold text-gray-800"><?= money($f['montant']) ?></td>
+                                        <td class="px-4 py-3">
+                                            <?php if ($f['payee'] ?? false): ?>
+                                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                                                    <i class="fas fa-check-circle mr-1"></i>Payée
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
+                                                    <i class="fas fa-clock mr-1"></i>Impayée
+                                                </span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php if (empty($factures)): ?>
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-8 text-center text-gray-400">
+                                            <i class="fas fa-file-invoice text-3xl mb-2 block"></i>
+                                            Aucune facture générée
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="bg-white border-t border-gray-100 mt-10 py-6">
+            <div class="max-w-7xl mx-auto px-6 text-center text-xs text-gray-400">
+                <p><i class="far fa-copyright mr-1"></i> 2026 MediTrace - Système de Gestion Hospitalière</p>
+            </div>
+        </footer>
+    </main>
+</div>
+
+<?php
+$contenu = ob_get_clean();
+require __DIR__ . '/../layouts/main.php';
+?>

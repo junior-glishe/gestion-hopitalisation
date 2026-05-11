@@ -1,0 +1,1 @@
+<?php $titre='404'; ob_start(); ?><div class="min-h-screen flex items-center justify-center"><div class="card p-8"><h1 class="text-3xl font-black">Page introuvable</h1><p><?= e($message ?? '') ?></p><a class="btn btn-primary mt-4" href="index.php">Accueil</a></div></div><?php $contenu=ob_get_clean(); require __DIR__ . '/../layouts/main.php'; ?>

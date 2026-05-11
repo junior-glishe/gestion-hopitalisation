@@ -1,0 +1,1 @@
+document.addEventListener('submit', e => { const b = e.target.querySelector('button[type="submit"]'); if (b && !b.dataset.locked) { b.dataset.locked='1'; b.style.opacity='.7'; b.textContent='Traitement...'; }});

@@ -1,0 +1,774 @@
+
+
+-- -- Supprimer l'ancienne base
+-- DROP DATABASE IF EXISTS meditrace;
+-- CREATE DATABASE meditrace CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE meditrace;
+
+-- -- ============================================================
+-- -- STRUCTURE DES TABLES
+-- -- ============================================================
+
+-- -- Table des utilisateurs (authentification)
+-- CREATE TABLE utilisateurs (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     nom VARCHAR(120) NOT NULL,
+--     email VARCHAR(160) NOT NULL UNIQUE,
+--     mot_de_passe VARCHAR(255) NOT NULL,
+--     role ENUM('administrateur','medecin','infirmier','patient') NOT NULL,
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     statut ENUM('actif','suspendu','inactif') NOT NULL DEFAULT 'actif',
+--     PRIMARY KEY (id)
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table du personnel (médecins et infirmiers)
+-- CREATE TABLE personnel (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     user_id INT(11) DEFAULT NULL,
+--     nom VARCHAR(100) NOT NULL,
+--     prenom VARCHAR(100) NOT NULL,
+--     fonction VARCHAR(80) DEFAULT NULL,
+--     service VARCHAR(80) DEFAULT NULL,
+--     specialite VARCHAR(100) DEFAULT NULL,
+--     email VARCHAR(150) DEFAULT NULL,
+--     telephone VARCHAR(30) DEFAULT NULL,
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id)
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des patients
+-- CREATE TABLE patients (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     user_id INT(11) DEFAULT NULL,
+--     nom VARCHAR(100) NOT NULL,
+--     prenom VARCHAR(100) NOT NULL,
+--     date_naissance DATE DEFAULT NULL,
+--     sexe ENUM('M','F') DEFAULT 'M',
+--     email VARCHAR(150) DEFAULT NULL,
+--     telephone VARCHAR(30) DEFAULT NULL,
+--     adresse VARCHAR(255) DEFAULT NULL,
+--     groupe_sanguin VARCHAR(5) DEFAULT NULL,
+--     assurance VARCHAR(80) DEFAULT NULL,
+--     contact_urgence VARCHAR(150) DEFAULT NULL,
+--     antecedent_medicaux TEXT DEFAULT NULL,
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des chambres
+-- CREATE TABLE chambres (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     numero VARCHAR(20) NOT NULL,
+--     type VARCHAR(40) DEFAULT NULL,
+--     capacite INT(11) DEFAULT 1,
+--     prix_jour DECIMAL(10,2) DEFAULT 0.00,
+--     occupee TINYINT(1) DEFAULT 0,
+--     patient_id INT(11) DEFAULT NULL,
+--     PRIMARY KEY (id),
+--     UNIQUE KEY numero (numero),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des consultations
+-- CREATE TABLE consultations (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     date_consultation DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     type_diagnostic VARCHAR(80) DEFAULT NULL,
+--     diagnostic TEXT DEFAULT NULL,
+--     observations TEXT DEFAULT NULL,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des examens
+-- CREATE TABLE examens (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     type_examen VARCHAR(120) DEFAULT NULL,
+--     indications TEXT DEFAULT NULL,
+--     resultat TEXT DEFAULT NULL,
+--     date_demande DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     date_examen DATE DEFAULT NULL,
+--     statut ENUM('demande','realise','interprete') DEFAULT 'demande',
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des ordonnances
+-- CREATE TABLE ordonnances (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     consultation_id INT(11) DEFAULT NULL,
+--     patient_id INT(11) NOT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     contenu TEXT DEFAULT NULL,
+--     date_emission DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (consultation_id) REFERENCES consultations(id) ON DELETE SET NULL,
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des hospitalisations
+-- CREATE TABLE hospitalisations (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     chambre_id INT(11) DEFAULT NULL,
+--     date_admission DATETIME NOT NULL,
+--     date_sortie DATETIME DEFAULT NULL,
+--     motif VARCHAR(255) DEFAULT NULL,
+--     diagnostic TEXT DEFAULT NULL,
+--     statut ENUM('en_cours','sortie','transferee') DEFAULT 'en_cours',
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL,
+--     FOREIGN KEY (chambre_id) REFERENCES chambres(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des constantes vitales
+-- CREATE TABLE constantes_vitales (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     infirmier_id INT(11) DEFAULT NULL,
+--     temperature DECIMAL(4,1) DEFAULT NULL,
+--     tension_systole INT(11) DEFAULT NULL,
+--     tension_diastole INT(11) DEFAULT NULL,
+--     pouls INT(11) DEFAULT NULL,
+--     saturation INT(11) DEFAULT NULL,
+--     glycemie DECIMAL(5,2) DEFAULT NULL,
+--     poids DECIMAL(5,2) DEFAULT NULL,
+--     taille DECIMAL(5,2) DEFAULT NULL,
+--     respiratoire INT(11) DEFAULT NULL,
+--     observations TEXT DEFAULT NULL,
+--     date_mesure DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (infirmier_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des soins
+-- CREATE TABLE soins (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     infirmier_id INT(11) DEFAULT NULL,
+--     type_soin VARCHAR(120) DEFAULT NULL,
+--     description TEXT DEFAULT NULL,
+--     observation TEXT DEFAULT NULL,
+--     date_soin DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     prochain_soin DATETIME DEFAULT NULL,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (infirmier_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des urgences
+-- CREATE TABLE urgences (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     infirmier_id INT(11) DEFAULT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     niveau ENUM('faible','moyen','eleve','critique') DEFAULT 'moyen',
+--     description TEXT DEFAULT NULL,
+--     action TEXT DEFAULT NULL,
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (infirmier_id) REFERENCES personnel(id) ON DELETE SET NULL,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des factures
+-- CREATE TABLE factures (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     type_prestation VARCHAR(120) DEFAULT NULL,
+--     description TEXT DEFAULT NULL,
+--     montant DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+--     payee TINYINT(1) DEFAULT 0,
+--     date_emission DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des paiements
+-- CREATE TABLE paiements (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     facture_id INT(11) NOT NULL,
+--     montant DECIMAL(10,2) NOT NULL,
+--     mode_paiement VARCHAR(40) DEFAULT NULL,
+--     reference VARCHAR(120) DEFAULT NULL,
+--     date_paiement DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (facture_id) REFERENCES factures(id) ON DELETE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des rendez-vous
+-- CREATE TABLE rendez_vous (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     date_rdv DATETIME NOT NULL,
+--     motif VARCHAR(255) DEFAULT NULL,
+--     statut ENUM('prevu','effectue','annule') DEFAULT 'prevu',
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des demandes de consultation
+-- CREATE TABLE demandes_consultation (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     service VARCHAR(120) DEFAULT NULL,
+--     medecin_id INT(11) DEFAULT NULL,
+--     date_souhaitee DATE DEFAULT NULL,
+--     motif TEXT DEFAULT NULL,
+--     statut ENUM('en_attente','acceptee','refusee') DEFAULT 'en_attente',
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+--     FOREIGN KEY (medecin_id) REFERENCES personnel(id) ON DELETE SET NULL
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- Table des demandes de sortie
+-- CREATE TABLE demandes_sortie (
+--     id INT(11) NOT NULL AUTO_INCREMENT,
+--     patient_id INT(11) NOT NULL,
+--     date_sortie DATETIME NOT NULL,
+--     motif TEXT DEFAULT NULL,
+--     adresse_sortie VARCHAR(255) DEFAULT NULL,
+--     transport VARCHAR(80) DEFAULT NULL,
+--     contact_nom VARCHAR(120) DEFAULT NULL,
+--     contact_tel VARCHAR(50) DEFAULT NULL,
+--     statut ENUM('en_attente','acceptee','refusee') DEFAULT 'en_attente',
+--     cree_le DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     PRIMARY KEY (id),
+--     FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+-- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -- ============================================================
+-- -- UTILISATEURS (avec hash bcrypt valide pour "password123")
+-- -- ============================================================
+
+-- -- Hash bcrypt pour "password123" : $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
+
+-- -- Admin
+-- INSERT INTO utilisateurs (nom, email, mot_de_passe, role, statut) VALUES
+-- ('Junior Admin', 'junior@hopital.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrateur', 'actif');
+
+-- -- Médecins (8)
+-- INSERT INTO utilisateurs (nom, email, mot_de_passe, role, statut) VALUES
+-- ('Dr KPOSSOU', 'kpossou@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr HOUNKPATIN', 'hounkpatin@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr KPADONOU', 'kpadonou@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr TOGNIDE', 'tognide@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr YABI', 'yabi@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr BOKO', 'boko@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr ALLEGRESSE', 'allegresse@hopital.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif'),
+-- ('Dr ZOHOUN', 'zohoun@medecin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'medecin', 'actif');
+
+-- -- Infirmiers (4)
+-- INSERT INTO utilisateurs (nom, email, mot_de_passe, role, statut) VALUES
+-- ('Infirmier GLELE', 'glele@infirmier.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'infirmier', 'actif'),
+-- ('Infirmier DEDJINOU', 'dedjinou@infirmier.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'infirmier', 'actif'),
+-- ('Infirmier MIRACLE', 'miracle@hopital.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'infirmier', 'actif'),
+-- ('Infirmier GBEDO', 'gbedo@infirmier.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'infirmier', 'actif');
+
+-- -- Patients (15)
+-- INSERT INTO utilisateurs (nom, email, mot_de_passe, role, statut) VALUES
+-- ('Marino Jean', 'marino@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Kone Abdoulaye', 'patient.nonpaye@hopital.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Adjanohoun Jules', 'jules@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Houndjagba Eloi', 'eloi@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Hountondji Marcel', 'marcel@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Kpossou Gildas', 'gildas@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Attiogbe Komlan', 'komlan@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Segbedji Romain', 'romain@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Tonato Muriel', 'muriel@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Tougouma Jules', 'tougouma@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Vignon Alain', 'alain@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Yabi Bertrand', 'bertrand@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Avlessi Regina', 'regina@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Loko Blaise', 'blaise@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif'),
+-- ('Akobi Isidore', 'isidore@patient.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'patient', 'actif');
+
+-- -- ============================================================
+-- -- PERSONNEL (Médecins et Infirmiers)
+-- -- ============================================================
+
+-- -- Médecins
+-- INSERT INTO personnel (user_id, nom, prenom, fonction, service, specialite, email, telephone) VALUES
+-- ((SELECT id FROM utilisateurs WHERE email = 'kpossou@medecin.com'), 'KPOSSOU', 'Hyppolite', 'Médecin Chef', 'Cardiologie', 'Cardiologue interventionnel', 'dr.kpossou@hopital.com', '+229 96 10 10 10'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'hounkpatin@medecin.com'), 'HOUNKPATIN', 'Marc', 'Médecin', 'Neurologie', 'Neurologue', 'dr.hounkpatin@hopital.com', '+229 96 11 11 11'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'kpadonou@medecin.com'), 'KPADONOU', 'Sandrine', 'Médecin', 'Endocrinologie', 'Endocrinologue', 'dr.kpadonou@hopital.com', '+229 96 12 12 12'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'tognide@medecin.com'), 'TOGNIDE', 'Franck', 'Médecin', 'Urgences', 'Médecin urgentiste', 'dr.tognide@hopital.com', '+229 96 13 13 13'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'yabi@medecin.com'), 'YABI', 'Bertrand', 'Médecin', 'Chirurgie', 'Chirurgien général', 'dr.yabi@hopital.com', '+229 96 14 14 14'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'boko@medecin.com'), 'BOKO', 'Séraphine', 'Médecin', 'Pédiatrie', 'Pédiatre', 'dr.boko@hopital.com', '+229 96 15 15 15'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'allegresse@hopital.com'), 'ALLEGRESSE', 'Dr', 'Médecin', 'Médecine Générale', 'Généraliste', 'allegresse@hopital.com', '+229 90 00 00 01'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'zohoun@medecin.com'), 'ZOHOUN', 'Aimé', 'Médecin', 'Radiologie', 'Radiologue', 'dr.zohoun@hopital.com', '+229 96 16 16 16');
+
+-- -- Infirmiers
+-- INSERT INTO personnel (user_id, nom, prenom, fonction, service, specialite, email, telephone) VALUES
+-- ((SELECT id FROM utilisateurs WHERE email = 'glele@infirmier.com'), 'GLELE', 'Adjoa', 'Infirmier', 'Urgences', 'Infirmier urgentiste', 'inf.glele@hopital.com', '+229 96 20 20 20'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'dedjinou@infirmier.com'), 'DEDJINOU', 'Célestin', 'Infirmier', 'Cardiologie', 'Infirmier cardiologue', 'inf.dedjinou@hopital.com', '+229 96 21 21 21'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'miracle@hopital.com'), 'MIRACLE', 'Inf', 'Infirmier', 'Urgences', 'Infirmier urgentiste', 'miracle@hopital.com', '+229 90 00 00 02'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'gbedo@infirmier.com'), 'GBEDO', 'Prisca', 'Infirmier', 'Pédiatrie', 'Infirmier pédiatrique', 'inf.gbedo@hopital.com', '+229 96 22 22 22');
+
+-- -- ============================================================
+-- -- PATIENTS (15 patients)
+-- -- ============================================================
+
+-- INSERT INTO patients (user_id, nom, prenom, date_naissance, sexe, email, telephone, adresse, groupe_sanguin, assurance, contact_urgence, antecedent_medicaux) VALUES
+-- ((SELECT id FROM utilisateurs WHERE email = 'marino@gmail.com'), 'MARINO', 'Jean', '1975-06-15', 'M', 'marino@gmail.com', '+229 90 00 00 03', 'Cotonou, Fidjrossè', 'A+', 'CNSS', 'Marie Marino +229 90 00 00 99', 'Hypertension artérielle depuis 5 ans'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'patient.nonpaye@hopital.com'), 'KONE', 'Abdoulaye', '1980-03-20', 'M', 'patient.nonpaye@hopital.com', '+229 91 00 00 50', 'Abomey-Calavi, Zogbadjè', 'O+', 'Aucune', 'Fatou KONE +229 91 00 00 51', 'Diabète type 2 diagnostiqué en 2024'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'jules@patient.com'), 'ADJANOHOUN', 'Jules', '1990-12-01', 'M', 'jules@patient.com', '+229 91 00 00 01', 'Porto-Novo, Ouando', 'O+', 'CNSS', 'Mariette ADJANOHOUN +229 91 00 00 02', 'Asthme bronchique'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'eloi@patient.com'), 'HOUNDJAGBA', 'Eloi', '1985-08-15', 'M', 'eloi@patient.com', '+229 91 00 00 03', 'Cotonou, Akpakpa', 'B+', 'Mutuelle', 'Justine HOUNDJAGBA +229 91 00 00 04', 'Dyslipidémie, antécédent d\'infarctus'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'marcel@patient.com'), 'HOUNTONDJI', 'Marcel', '1970-02-28', 'M', 'marcel@patient.com', '+229 91 00 00 05', 'Parakou, Wansokou', 'AB+', 'RAMA', 'Henriette HOUNTONDJI +229 91 00 00 06', 'Insuffisance rénale chronique'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'gildas@patient.com'), 'KPOSSOU', 'Gildas', '1995-07-22', 'M', 'gildas@patient.com', '+229 91 00 00 07', 'Cotonou, Gbegamey', 'A-', 'Aucune', 'Ruth KPOSSOU +229 91 00 00 08', 'Aucun'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'komlan@patient.com'), 'ATTIOGBE', 'Komlan', '1982-11-11', 'M', 'komlan@patient.com', '+229 91 00 00 09', 'Lomé, Agoè', 'O-', 'CNSS', 'Afi ATTIOGBE +229 91 00 00 10', 'Hépatite B chronique'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'romain@patient.com'), 'SEGBEDJI', 'Romain', '1998-09-30', 'M', 'romain@patient.com', '+229 91 00 00 11', 'Calavi, Zogbadjè', 'B-', 'Mutuelle', 'Aline SEGBEDJI +229 91 00 00 12', 'Troubles anxieux'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'muriel@patient.com'), 'TONATO', 'Muriel', '1988-04-05', 'F', 'muriel@patient.com', '+229 91 00 00 13', 'Ouidah', 'A+', 'CNSS', 'Didier TONATO +229 91 00 00 14', 'Migraine chronique'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'tougouma@patient.com'), 'TOUGOUMA', 'Jules', '1978-10-19', 'M', 'tougouma@patient.com', '+229 91 00 00 15', 'Bohicon', 'O+', 'Aucune', 'Marguerite TOUGOUMA +229 91 00 00 16', 'Goutte, arthrose'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'alain@patient.com'), 'VIGNON', 'Alain', '1992-12-25', 'M', 'alain@patient.com', '+229 91 00 00 17', 'Cotonou, Les Cocotiers', 'B+', 'CNSS', 'Véronique VIGNON +229 91 00 00 18', 'RGO, hernie hiatale'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'bertrand@patient.com'), 'YABI', 'Bertrand', '1986-01-17', 'M', 'bertrand@patient.com', '+229 91 00 00 19', 'Abomey-Calavi', 'A+', 'Mutuelle', 'Christine YABI +229 91 00 00 20', 'Hyperthyroïdie'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'regina@patient.com'), 'AVLESSI', 'Régina', '1975-06-30', 'F', 'regina@patient.com', '+229 91 00 00 21', 'Natitingou', 'O+', 'RAMA', 'Paul AVLESSI +229 91 00 00 22', 'Polyarthrite rhumatoïde'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'blaise@patient.com'), 'LOKO', 'Blaise', '1993-03-12', 'M', 'blaise@patient.com', '+229 91 00 00 23', 'Cotonou, Jéricho', 'AB-', 'CNSS', 'Lucie LOKO +229 91 00 00 24', 'Épilepsie'),
+-- ((SELECT id FROM utilisateurs WHERE email = 'isidore@patient.com'), 'AKOBI', 'Isidore', '1968-08-08', 'M', 'isidore@patient.com', '+229 91 00 00 25', 'Porto-Novo, Houinmè', 'B+', 'CNSS', 'Cécile AKOBI +229 91 00 00 26', 'BPCO, tabagisme chronique');
+
+-- -- ============================================================
+-- -- CHAMBRES
+-- -- ============================================================
+
+-- INSERT INTO chambres (numero, type, capacite, prix_jour, occupee, patient_id) VALUES
+-- ('101', 'Standard', 2, 25000.00, 1, (SELECT id FROM patients WHERE email = 'marino@gmail.com')),
+-- ('102', 'Standard', 2, 25000.00, 1, (SELECT id FROM patients WHERE email = 'marcel@patient.com')),
+-- ('103', 'Standard', 2, 25000.00, 1, (SELECT id FROM patients WHERE email = 'romain@patient.com')),
+-- ('104', 'Standard', 2, 25000.00, 0, NULL),
+-- ('201', 'Double', 2, 40000.00, 1, (SELECT id FROM patients WHERE email = 'patient.nonpaye@hopital.com')),
+-- ('202', 'Double', 2, 40000.00, 1, (SELECT id FROM patients WHERE email = 'komlan@patient.com')),
+-- ('203', 'Double', 2, 40000.00, 1, (SELECT id FROM patients WHERE email = 'tougouma@patient.com')),
+-- ('204', 'Double', 2, 40000.00, 0, NULL),
+-- ('301', 'VIP', 1, 75000.00, 1, (SELECT id FROM patients WHERE email = 'eloi@patient.com')),
+-- ('302', 'VIP', 1, 75000.00, 0, NULL),
+-- ('303', 'VIP', 1, 75000.00, 1, (SELECT id FROM patients WHERE email = 'avlessi@patient.com')),
+-- ('304', 'VIP', 1, 75000.00, 0, NULL),
+-- ('401', 'Suite', 2, 120000.00, 1, (SELECT id FROM patients WHERE email = 'yabi@patient.com')),
+-- ('402', 'Suite', 2, 120000.00, 0, NULL),
+-- ('501', 'Isolation', 1, 100000.00, 1, (SELECT id FROM patients WHERE email = 'akobi@patient.com')),
+-- ('502', 'Isolation', 1, 100000.00, 0, NULL);
+
+-- -- ============================================================
+-- -- CONSULTATIONS, EXAMENS, ORDONNANCES pour chaque patient
+-- -- ============================================================
+
+-- -- Récupération des IDs utiles
+-- SET @medecin_cardio = (SELECT id FROM personnel WHERE specialite = 'Cardiologue interventionnel' LIMIT 1);
+-- SET @medecin_neur = (SELECT id FROM personnel WHERE specialite = 'Neurologue' LIMIT 1);
+-- SET @medecin_endo = (SELECT id FROM personnel WHERE specialite = 'Endocrinologue' LIMIT 1);
+-- SET @medecin_urg = (SELECT id FROM personnel WHERE specialite = 'Médecin urgentiste' LIMIT 1);
+-- SET @medecin_chir = (SELECT id FROM personnel WHERE specialite = 'Chirurgien général' LIMIT 1);
+-- SET @medecin_ped = (SELECT id FROM personnel WHERE specialite = 'Pédiatre' LIMIT 1);
+-- SET @medecin_gen = (SELECT id FROM personnel WHERE fonction = 'Médecin' AND service = 'Médecine Générale' LIMIT 1);
+-- SET @medecin_radio = (SELECT id FROM personnel WHERE specialite = 'Radiologue' LIMIT 1);
+-- SET @infirmier_urg = (SELECT id FROM personnel WHERE service = 'Urgences' AND fonction = 'Infirmier' LIMIT 1);
+-- SET @infirmier_cardio = (SELECT id FROM personnel WHERE service = 'Cardiologie' AND fonction = 'Infirmier' LIMIT 1);
+-- SET @infirmier_ped = (SELECT id FROM personnel WHERE service = 'Pédiatrie' AND fonction = 'Infirmier' LIMIT 1);
+
+-- -- PATIENT 1 : MARINO (Hypertension) - PAYÉ
+-- SET @p1 = (SELECT id FROM patients WHERE email = 'marino@gmail.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic, observations) VALUES
+-- (@p1, @medecin_cardio, '2026-01-15 09:00:00', 'Initial', 'Hypertension artérielle stade 2', 'TA = 165/95, bilan demandé'),
+-- (@p1, @medecin_cardio, '2026-03-10 08:00:00', 'Urgence', 'Crise hypertensive', 'TA = 185/110, hospitalisation');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p1, @medecin_cardio, 'Bilan sanguin', 'Glycémie 1.02, créatinine 7, cholestérol 1.9', '2026-01-15', '2026-01-16', 'realise'),
+-- (@p1, @medecin_cardio, 'ECG', 'Rythme sinusal, tachycardie 95bpm', '2026-01-15', '2026-01-16', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p1, @medecin_cardio, '• Amlodipine 5mg – 1 comprimé/jour\n• Enalapril 10mg – 2 comprimés/jour\nInstructions : Surveiller TA', '2026-01-15');
+-- INSERT INTO hospitalisations (patient_id, medecin_id, chambre_id, date_admission, date_sortie, motif, statut) VALUES
+-- (@p1, @medecin_cardio, (SELECT id FROM chambres WHERE patient_id = @p1 LIMIT 1), '2026-03-10 08:30:00', '2026-03-13 10:00:00', 'Crise hypertensive sévère', 'sortie');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p1, 'Consultation', 'Consultation cardiologie', 25000, 1),
+-- (@p1, 'Examens', 'Bilan sanguin + ECG', 35000, 1),
+-- (@p1, 'Urgence', 'Prise en charge urgence', 85000, 1),
+-- (@p1, 'Chambre', 'Hospitalisation 3 jours', 225000, 1),
+-- (@p1, 'Pharmacie', 'Traitement antihypertenseur', 18500, 1);
+
+-- -- PATIENT 2 : KONE (Diabète) - NON PAYÉ
+-- SET @p2 = (SELECT id FROM patients WHERE email = 'patient.nonpaye@hopital.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic, observations) VALUES
+-- (@p2, @medecin_endo, '2026-02-10 09:00:00', 'Initial', 'Diabète type 2', 'Glycémie = 2.85g/L, HbA1c = 10.2%'),
+-- (@p2, @medecin_endo, '2026-04-12 08:00:00', 'Urgence', 'Acidocétose diabétique', 'Glycémie = 4.20g/L, hospitalisation');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p2, @medecin_endo, 'HbA1c', '10.2%', '2026-02-10', '2026-02-12', 'realise'),
+-- (@p2, @medecin_endo, 'Bilan lipidique', 'Cholestérol 2.8, LDL 1.9', '2026-02-10', '2026-02-12', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p2, @medecin_endo, '• Metformine 1000mg – 2 comprimés/jour\n• Gliclazide 60mg – 1 comprimé/jour\nInstructions : Régime diabétique', '2026-02-10');
+-- INSERT INTO hospitalisations (patient_id, medecin_id, chambre_id, date_admission, date_sortie, motif, statut) VALUES
+-- (@p2, @medecin_endo, (SELECT id FROM chambres WHERE patient_id = @p2 LIMIT 1), '2026-04-12 09:00:00', '2026-04-19 10:00:00', 'Acidocétose diabétique', 'sortie');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p2, 'Consultation', 'Consultation endocrinologie', 25000, 0),
+-- (@p2, 'Examens', 'Bilan diabétique complet', 65000, 0),
+-- (@p2, 'Urgence', 'Prise en charge urgence', 145000, 0),
+-- (@p2, 'Chambre', 'Hospitalisation 7 jours', 280000, 0),
+-- (@p2, 'Pharmacie', 'Traitement antidiabétique', 28500, 0),
+-- (@p2, 'Pharmacie', 'Insuline rapide + lente', 55000, 0);
+
+-- -- PATIENT 3 : ADJANOHOUN Jules (Asthme) - PAYÉ
+-- SET @p3 = (SELECT id FROM patients WHERE email = 'jules@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p3, @medecin_ped, '2026-01-20 10:00:00', 'Initial', 'Asthme bronchique modéré'),
+-- (@p3, @medecin_ped, '2026-03-15 14:00:00', 'Suivi', 'Crise d\'asthme aiguë');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p3, @medecin_ped, 'EFR', 'VEMS 70%, amélioration après bronchodilatateur', '2026-01-20', '2026-01-22', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p3, @medecin_ped, '• Corticoïdes inhalés – 2 bouffées 2x/jour\n• Bronchodilatateur de secours\nInstructions : Rinçage bouche après inhalation', '2026-01-20');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p3, 'Consultation', 'Consultation pneumologie', 25000, 1),
+-- (@p3, 'Examens', 'Exploration fonctionnelle respiratoire', 45000, 1),
+-- (@p3, 'Pharmacie', 'Traitement asthme (3 mois)', 22500, 1);
+
+-- -- PATIENT 4 : HOUNDJAGBA Eloi (Dyslipidémie + infarctus) - PAYÉ PARTIEL
+-- SET @p4 = (SELECT id FROM patients WHERE email = 'eloi@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p4, @medecin_cardio, '2026-02-01 09:30:00', 'Initial', 'Dyslipidémie, antécédent d\'infarctus'),
+-- (@p4, @medecin_cardio, '2026-03-20 11:00:00', 'Suivi', 'Bilan post-infarctus');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p4, @medecin_cardio, 'Échographie cardiaque', 'FE 55%, akinésie apicale', '2026-02-01', '2026-02-03', 'realise'),
+-- (@p4, @medecin_cardio, 'Coronarographie', 'Sténose 70% de l\'IVA', '2026-02-01', '2026-02-05', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p4, @medecin_cardio, '• Aspirine 75mg – 1 comprimé/jour\n• Statine 20mg – 1 comprimé soir\n• Clopidogrel 75mg – 1/jour', '2026-02-05');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p4, 'Consultation', 'Consultation cardiologie', 25000, 1),
+-- (@p4, 'Examens', 'Échographie cardiaque', 65000, 1),
+-- (@p4, 'Examens', 'Coronarographie', 250000, 0),
+-- (@p4, 'Pharmacie', 'Traitement cardiovasculaire', 35000, 1);
+
+-- -- PATIENT 5 : HOUNTONDJI Marcel (Insuffisance rénale) - NON PAYÉ
+-- SET @p5 = (SELECT id FROM patients WHERE email = 'marcel@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p5, @medecin_gen, '2026-02-05 08:30:00', 'Initial', 'Insuffisance rénale chronique stade 3'),
+-- (@p5, @medecin_gen, '2026-04-01 10:00:00', 'Suivi', 'Aggravation de l\'insuffisance rénale');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p5, @medecin_gen, 'Créatininémie', 'Créatinine 25mg/L, DFG 35mL/min', '2026-02-05', '2026-02-06', 'realise'),
+-- (@p5, @medecin_gen, 'Échographie rénale', 'Reins de taille diminuée, cortex aminci', '2026-04-01', '2026-04-02', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p5, @medecin_gen, '• Furosémide 40mg – 1 comprimé/jour\n• IEC – 1 comprimé/jour\n• Régime pauvre en sel et en potassium', '2026-02-05');
+-- INSERT INTO hospitalisations (patient_id, medecin_id, chambre_id, date_admission, motif, statut) VALUES
+-- (@p5, @medecin_gen, (SELECT id FROM chambres WHERE patient_id = @p5 LIMIT 1), '2026-04-01 11:00:00', 'Insuffisance rénale décompensée', 'en_cours');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p5, 'Consultation', 'Consultation néphrologie', 25000, 0),
+-- (@p5, 'Examens', 'Bilan rénal complet', 45000, 0),
+-- (@p5, 'Chambre', 'Hospitalisation (en cours)', 300000, 0),
+-- (@p5, 'Pharmacie', 'Traitement néphrologique', 18500, 0);
+
+-- -- PATIENT 6 : KPOSSOU Gildas (Sain) - PAYÉ
+-- SET @p6 = (SELECT id FROM patients WHERE email = 'gildas@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p6, @medecin_gen, '2026-03-10 14:00:00', 'Initial', 'Bilan de santé annuel');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p6, @medecin_gen, 'Bilan sanguin', 'Tout paramètre normal', '2026-03-10', '2026-03-12', 'realise');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p6, 'Consultation', 'Consultation bilan de santé', 20000, 1),
+-- (@p6, 'Examens', 'Bilan sanguin', 25000, 1);
+
+-- -- PATIENT 7 : ATTIOGBE Komlan (Hépatite B) - NON PAYÉ
+-- SET @p7 = (SELECT id FROM patients WHERE email = 'komlan@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p7, @medecin_gen, '2026-02-20 09:00:00', 'Initial', 'Hépatite B chronique'),
+-- (@p7, @medecin_gen, '2026-04-15 10:30:00', 'Suivi', 'Contrôle viral');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p7, @medecin_gen, 'Charge virale HBV', '1.2 x 10^5 UI/mL', '2026-02-20', '2026-02-22', 'realise'),
+-- (@p7, @medecin_gen, 'Élastométrie', 'F2 (fibrose modérée)', '2026-02-20', '2026-02-23', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p7, @medecin_gen, '• Ténofovir 245mg – 1 comprimé/jour\n• Contrôle bilan hépatique tous les 3 mois', '2026-02-20');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p7, 'Consultation', 'Consultation hépatologie', 25000, 0),
+-- (@p7, 'Examens', 'Charge virale + élastométrie', 120000, 0),
+-- (@p7, 'Pharmacie', 'Traitement antiviral (3 mois)', 85000, 0);
+
+-- -- PATIENT 8 : SEGBEDJI Romain (Anxiété) - PAYÉ
+-- SET @p8 = (SELECT id FROM patients WHERE email = 'romain@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p8, @medecin_neur, '2026-01-25 11:00:00', 'Initial', 'Trouble anxieux généralisé');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p8, @medecin_neur, '• Sertraline 50mg – 1 comprimé/jour\n• Psychothérapie 1x/semaine', '2026-01-25');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p8, 'Consultation', 'Consultation psychiatrie', 25000, 1),
+-- (@p8, 'Pharmacie', 'Traitement anxiolytique', 12500, 1);
+
+-- -- PATIENT 9 : TONATO Muriel (Migraine) - PAYÉ
+-- SET @p9 = (SELECT id FROM patients WHERE email = 'muriel@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p9, @medecin_neur, '2026-02-25 13:00:00', 'Initial', 'Migraine chronique avec aura');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p9, @medecin_radio, 'IRM cérébrale', 'Normale, pas de lésion', '2026-02-25', '2026-02-28', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p9, @medecin_neur, '• Propranolol 40mg – 1/jour (préventif)\n• Sumatriptan – En cas de crise', '2026-02-25');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p9, 'Consultation', 'Consultation neurologie', 25000, 1),
+-- (@p9, 'Examens', 'IRM cérébrale', 150000, 1),
+-- (@p9, 'Pharmacie', 'Traitement migraine', 18500, 1);
+
+-- -- PATIENT 10 : TOUGOUMA Jules (Goutte) - NON PAYÉ
+-- SET @p10 = (SELECT id FROM patients WHERE email = 'tougouma@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p10, @medecin_gen, '2026-03-05 08:00:00', 'Initial', 'Crise de goutte aiguë');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p10, @medecin_gen, 'Uricémie', 'Uricémie 85mg/L (normale 35-70)', '2026-03-05', '2026-03-06', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p10, @medecin_gen, '• Colchicine 1mg – 3 comprimés/jour (5 jours)\n• Allopurinol 100mg – 1/jour (après crise)', '2026-03-05');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p10, 'Consultation', 'Consultation rhumatologie', 25000, 0),
+-- (@p10, 'Examens', 'Uricémie', 8000, 0),
+-- (@p10, 'Pharmacie', 'Traitement goutte', 12500, 0);
+
+-- -- PATIENT 11 : VIGNON Alain (RGO) - PAYÉ
+-- SET @p11 = (SELECT id FROM patients WHERE email = 'alain@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p11, @medecin_gen, '2026-03-12 09:30:00', 'Initial', 'Reflux gastro-œsophagien sévère');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p11, @medecin_gen, 'Fibroscopie', 'Œsophagite grade B', '2026-03-12', '2026-03-15', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p11, @medecin_gen, '• Oméprazole 20mg – 1 avant repas\n• Antiacides – En cas de besoin\nInstructions : Repos après repas, éviter acides', '2026-03-15');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p11, 'Consultation', 'Consultation gastro-entérologie', 25000, 1),
+-- (@p11, 'Examens', 'Fibroscopie digestive', 85000, 1),
+-- (@p11, 'Pharmacie', 'Traitement RGO', 12500, 1);
+
+-- -- PATIENT 12 : YABI Bertrand (Hyperthyroïdie) - PAYÉ PARTIEL
+-- SET @p12 = (SELECT id FROM patients WHERE email = 'bertrand@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p12, @medecin_endo, '2026-02-18 14:30:00', 'Initial', 'Hyperthyroïdie patente');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p12, @medecin_endo, 'Bilan thyroïdien', 'TSH bas <0.01, T4 libre élevée 45', '2026-02-18', '2026-02-20', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p12, @medecin_endo, '• Carbimazole 5mg – 2 comprimés/jour\n• Propranolol 40mg – 2/jour\nInstructions : Contrôle TSH à 15 jours', '2026-02-18');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p12, 'Consultation', 'Consultation endocrinologie', 25000, 1),
+-- (@p12, 'Examens', 'Bilan thyroïdien', 18500, 1),
+-- (@p12, 'Pharmacie', 'Traitement hyperthyroïdie', 22500, 0);
+
+-- -- PATIENT 13 : AVLESSI Regina (Polyarthrite) - NON PAYÉ
+-- SET @p13 = (SELECT id FROM patients WHERE email = 'regina@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p13, @medecin_gen, '2026-04-05 08:30:00', 'Initial', 'Polyarthrite rhumatoïde sévère');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p13, @medecin_gen, 'Facteur rhumatoïde', 'Positif, titre 180 UI/mL', '2026-04-05', '2026-04-07', 'realise'),
+-- (@p13, @medecin_radio, 'Radiographie mains/poignets', 'Érosions débutantes', '2026-04-05', '2026-04-08', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p13, @medecin_gen, '• Méthotrexate 15mg – 1x/semaine\n• Prednisone 10mg – 1/jour\n• Anti-inflammatoires', '2026-04-05');
+-- INSERT INTO hospitalisations (patient_id, medecin_id, chambre_id, date_admission, motif, statut) VALUES
+-- (@p13, @medecin_gen, (SELECT id FROM chambres WHERE patient_id = @p13 LIMIT 1), '2026-04-05 10:00:00', 'Poussée inflammatoire sévère', 'en_cours');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p13, 'Consultation', 'Consultation rhumatologie', 25000, 0),
+-- (@p13, 'Examens', 'Bilan rhumatologique complet', 85000, 0),
+-- (@p13, 'Chambre', 'Hospitalisation (en cours)', 300000, 0),
+-- (@p13, 'Pharmacie', 'Traitement immunosuppresseur', 125000, 0);
+
+-- -- PATIENT 14 : LOKO Blaise (Épilepsie) - PAYÉ
+-- SET @p14 = (SELECT id FROM patients WHERE email = 'blaise@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p14, @medecin_neur, '2026-03-18 11:00:00', 'Initial', 'Épilepsie partielle'),
+-- (@p14, @medecin_neur, '2026-05-01 09:00:00', 'Suivi', 'Contrôle épilepsie');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p14, @medecin_radio, 'EEG', 'Pointes temporales gauches', '2026-03-18', '2026-03-20', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p14, @medecin_neur, '• Lamotrigine 50mg – 2/jour\n• Levetiracétam 500mg – 2/jour', '2026-03-20');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p14, 'Consultation', 'Consultation neurologie', 25000, 1),
+-- (@p14, 'Examens', 'EEG', 35000, 1),
+-- (@p14, 'Pharmacie', 'Traitement antiépileptique', 32500, 1);
+
+-- -- PATIENT 15 : AKOBI Isidore (BPCO) - NON PAYÉ
+-- SET @p15 = (SELECT id FROM patients WHERE email = 'isidore@patient.com');
+-- INSERT INTO consultations (patient_id, medecin_id, date_consultation, type_diagnostic, diagnostic) VALUES
+-- (@p15, @medecin_ped, '2026-04-10 10:00:00', 'Initial', 'BPCO stade 2, tabagisme chronique');
+-- INSERT INTO examens (patient_id, medecin_id, type_examen, resultat, date_demande, date_examen, statut) VALUES
+-- (@p15, @medecin_ped, 'EFR', 'VEMS/CV 65%, VEMS 55% théorique', '2026-04-10', '2026-04-12', 'realise');
+-- INSERT INTO ordonnances (patient_id, medecin_id, contenu, date_emission) VALUES
+-- (@p15, @medecin_ped, '• Bronchodilatateurs longue durée\n• Corticoïdes inhalés\n• Sevrage tabagique obligatoire', '2026-04-10');
+-- INSERT INTO hospitalisations (patient_id, medecin_id, chambre_id, date_admission, motif, statut) VALUES
+-- (@p15, @medecin_ped, (SELECT id FROM chambres WHERE patient_id = @p15 LIMIT 1), '2026-04-10 11:00:00', 'Exacerbation de BPCO', 'en_cours');
+-- INSERT INTO factures (patient_id, type_prestation, description, montant, payee) VALUES
+-- (@p15, 'Consultation', 'Consultation pneumologie', 25000, 0),
+-- (@p15, 'Examens', 'Exploration fonctionnelle respiratoire', 45000, 0),
+-- (@p15, 'Chambre', 'Hospitalisation (en cours)', 300000, 0),
+-- (@p15, 'Pharmacie', 'Traitement BPCO', 35000, 0);
+
+-- -- ============================================================
+-- -- CONSTANTES VITALES pour tous les patients hospitalisés
+-- -- ============================================================
+
+-- INSERT INTO constantes_vitales (patient_id, infirmier_id, temperature, tension_systole, tension_diastole, pouls, saturation, glycemie, poids, taille, observations, date_mesure) VALUES
+-- (@p1, @infirmier_urg, 37.0, 185, 110, 98, 96, 1.05, 85.0, 175, 'Crise hypertensive', '2026-03-10 08:00:00'),
+-- (@p1, @infirmier_urg, 36.7, 145, 88, 82, 98, 1.02, NULL, NULL, 'Amélioration', '2026-03-11 08:00:00'),
+-- (@p2, @infirmier_urg, 37.2, 110, 70, 105, 96, 4.20, 92.0, 180, 'Acidocétose', '2026-04-12 08:30:00'),
+-- (@p2, @infirmier_urg, 36.9, 118, 76, 88, 98, 2.80, NULL, NULL, 'Amélioration sous insuline', '2026-04-12 16:00:00'),
+-- (@p5, @infirmier_cardio, 36.8, 145, 90, 85, 97, 1.10, 78.0, 170, 'Insuffisant rénal', '2026-04-01 11:30:00'),
+-- (@p5, @infirmier_cardio, 36.6, 135, 85, 80, 98, 1.05, NULL, NULL, 'Stable sous traitement', '2026-05-10 08:00:00'),
+-- (@p7, @infirmier_urg, 36.9, 120, 80, 75, 99, 0.95, 82.0, 175, 'Patient asymptomatique', '2026-04-15 11:00:00'),
+-- (@p13, @infirmier_urg, 37.5, 125, 85, 95, 97, 1.05, 65.0, 162, 'Poussée inflammatoire', '2026-04-05 11:00:00'),
+-- (@p13, @infirmier_urg, 37.2, 120, 82, 88, 98, 1.02, NULL, NULL, 'Amélioration', '2026-04-06 08:00:00'),
+-- (@p15, @infirmier_ped, 37.1, 135, 85, 90, 92, 0.98, 88.0, 170, 'Exacerbation BPCO', '2026-04-10 11:30:00'),
+-- (@p15, @infirmier_ped, 36.8, 128, 80, 85, 94, 0.95, NULL, NULL, 'Amélioration sous O2', '2026-04-11 08:00:00');
+
+-- -- ============================================================
+-- -- SOINS
+-- -- ============================================================
+
+-- INSERT INTO soins (patient_id, infirmier_id, type_soin, description, observation, date_soin, prochain_soin) VALUES
+-- (@p1, @infirmier_urg, 'Perfusion', 'Perfusion Nicardipine', 'TA diminue progressivement', '2026-03-10 09:00:00', '2026-03-10 15:00:00'),
+-- (@p2, @infirmier_urg, 'Insulinothérapie', 'Insuline IV 5 UI/h', 'Glycémie en baisse', '2026-04-12 09:00:00', '2026-04-12 13:00:00'),
+-- (@p5, @infirmier_cardio, 'Dialyse', 'Séance de dialyse de 4h', 'Patient stable', '2026-04-05 08:00:00', '2026-04-08 08:00:00'),
+-- (@p13, @infirmier_urg, 'Corticothérapie', 'Methylprednisolone IV', 'Douleurs en diminution', '2026-04-05 10:00:00', '2026-04-06 10:00:00'),
+-- (@p15, @infirmier_ped, 'Oxygénothérapie', 'Oxygène 3L/min', 'Saturation à 94%', '2026-04-10 11:00:00', '2026-04-10 17:00:00');
+
+-- -- ============================================================
+-- -- URGENCES
+-- -- ============================================================
+
+-- INSERT INTO urgences (patient_id, infirmier_id, medecin_id, niveau, description, action) VALUES
+-- (@p1, @infirmier_urg, @medecin_urg, 'eleve', 'TA 185/110, céphalées intenses', 'Bolus IV, hospitalisation'),
+-- (@p2, @infirmier_urg, @medecin_urg, 'eleve', 'Acidocétose, glycémie 4.20', 'Insulinothérapie IV'),
+-- (@p15, @infirmier_ped, @medecin_urg, 'moyen', 'Dyspnée, saturation 92%', 'Oxygénothérapie, hospitalisation');
+
+-- -- ============================================================
+-- -- PAIEMENTS
+-- -- ============================================================
+
+-- -- Marino (patient 1) - déjà payé via factures avec payee=1
+-- -- Kone (patient 2) - aucun paiement
+
+-- -- ADJANOHOUN Jules
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Orange Money', 'OM-ADJ-001' FROM factures WHERE patient_id = @p3 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-ADJ-001' FROM factures WHERE patient_id = @p3 AND montant = 45000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Espèces', 'REG-ADJ-001' FROM factures WHERE patient_id = @p3 AND montant = 22500 LIMIT 1;
+
+-- -- HOUNDJAGBA Eloi (paiement partiel)
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'MTN Mobile', 'MM-ELO-001' FROM factures WHERE patient_id = @p4 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-ELO-001' FROM factures WHERE patient_id = @p4 AND montant = 65000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Orange Money', 'OM-ELO-001' FROM factures WHERE patient_id = @p4 AND montant = 35000 LIMIT 1;
+
+-- -- SEGBEDJI Romain
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Espèces', 'REG-ROM-001' FROM factures WHERE patient_id = @p8 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-ROM-001' FROM factures WHERE patient_id = @p8 AND montant = 12500 LIMIT 1;
+
+-- -- TONATO Muriel
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Orange Money', 'OM-MUR-001' FROM factures WHERE patient_id = @p9 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-MUR-001' FROM factures WHERE patient_id = @p9 AND montant = 150000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'MTN Mobile', 'MM-MUR-001' FROM factures WHERE patient_id = @p9 AND montant = 18500 LIMIT 1;
+
+-- -- VIGNON Alain
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Espèces', 'REG-ALA-001' FROM factures WHERE patient_id = @p11 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-ALA-001' FROM factures WHERE patient_id = @p11 AND montant = 85000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Orange Money', 'OM-ALA-001' FROM factures WHERE patient_id = @p11 AND montant = 12500 LIMIT 1;
+
+-- -- YABI Bertrand (paiement partiel)
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'MTN Mobile', 'MM-BER-001' FROM factures WHERE patient_id = @p12 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-BER-001' FROM factures WHERE patient_id = @p12 AND montant = 18500 LIMIT 1;
+
+-- -- LOKO Blaise
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Espèces', 'REG-BLA-001' FROM factures WHERE patient_id = @p14 AND montant = 25000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Orange Money', 'OM-BLA-001' FROM factures WHERE patient_id = @p14 AND montant = 35000 LIMIT 1;
+-- INSERT INTO paiements (facture_id, montant, mode_paiement, reference)
+-- SELECT id, montant, 'Carte', 'CARD-BLA-001' FROM factures WHERE patient_id = @p14 AND montant = 32500 LIMIT 1;
+
+-- -- ============================================================
+-- -- RENDEZ-VOUS
+-- -- ============================================================
+
+-- INSERT INTO rendez_vous (patient_id, medecin_id, date_rdv, motif, statut) VALUES
+-- (@p1, @medecin_cardio, '2026-06-15 09:30:00', 'Contrôle tensionnel', 'prevu'),
+-- (@p2, @medecin_endo, '2026-06-20 10:00:00', 'Contrôle glycémique', 'prevu'),
+-- (@p3, @medecin_ped, '2026-06-10 14:00:00', 'Suivi asthme', 'prevu'),
+-- (@p4, @medecin_cardio, '2026-06-05 11:00:00', 'Bilan cardiologique', 'prevu'),
+-- (@p5, @medecin_gen, '2026-06-25 08:30:00', 'Contrôle rénal', 'prevu'),
+-- (@p7, @medecin_gen, '2026-06-18 09:00:00', 'Contrôle hépatite', 'prevu'),
+-- (@p9, @medecin_neur, '2026-06-12 13:30:00', 'Suivi migraine', 'prevu'),
+-- (@p13, @medecin_gen, '2026-06-22 10:30:00', 'Contrôle polyarthrite', 'prevu'),
+-- (@p14, @medecin_neur, '2026-06-08 11:00:00', 'Contrôle épilepsie', 'prevu');
+
+-- -- ============================================================
+-- -- DEMANDES DE CONSULTATION
+-- -- ============================================================
+
+-- INSERT INTO demandes_consultation (patient_id, service, date_souhaitee, motif, statut) VALUES
+-- (@p2, 'Cardiologie', '2026-06-15', 'Palpitations', 'en_attente'),
+-- (@p5, 'Néphrologie', '2026-06-20', 'Aggravation rénale', 'acceptee'),
+-- (@p10, 'Rhumatologie', '2026-06-18', 'Nouvelle crise', 'en_attente'),
+-- (@p13, 'Rhumatologie', '2026-06-25', 'Évaluation traitement', 'acceptee');
+
+-- -- ============================================================
+-- -- DEMANDES DE SORTIE
+-- -- ============================================================
+
+-- INSERT INTO demandes_sortie (patient_id, date_sortie, motif, adresse_sortie, transport, contact_nom, statut) VALUES
+-- (@p1, '2026-03-13 10:00:00', 'Fin d\'hospitalisation', 'Cotonou, Fidjrossè', 'Famille', 'Marie Marino', 'acceptee'),
+-- (@p2, '2026-04-19 10:00:00', 'Fin d\'hospitalisation', 'Abomey-Calavi', 'Famille', 'Fatou KONE', 'acceptee');
+
+-- -- ============================================================
+-- -- RAPPORT FINAL
+-- -- ============================================================
+
+-- SELECT '==================================================' as '';
+-- SELECT ' BASE DE DONNÉES MÉDITRACE CRÉÉE AVEC SUCCÈS' as 'STATUT';
+-- SELECT '==================================================' as '';
+
+-- SELECT ' STATISTIQUES GLOBALES' as '';
+-- SELECT CONCAT(' Utilisateurs : ', COUNT(*)) as info FROM utilisateurs
+-- UNION SELECT CONCAT(' Personnel médical : ', COUNT(*)) FROM personnel
+-- UNION SELECT CONCAT(' Patients : ', COUNT(*)) FROM patients
+-- UNION SELECT CONCAT(' Chambres : ', COUNT(*)) FROM chambres
+-- UNION SELECT CONCAT(' Consultations : ', COUNT(*)) FROM consultations
+-- UNION SELECT CONCAT(' Examens : ', COUNT(*)) FROM examens
+-- UNION SELECT CONCAT(' Ordonnances : ', COUNT(*)) FROM ordonnances
+-- UNION SELECT CONCAT(' Hospitalisations : ', COUNT(*)) FROM hospitalisations
+-- UNION SELECT CONCAT(' Constantes vitales : ', COUNT(*)) FROM constantes_vitales
+-- UNION SELECT CONCAT(' Soins : ', COUNT(*)) FROM soins
+-- UNION SELECT CONCAT(' Urgences : ', COUNT(*)) FROM urgences
+-- UNION SELECT CONCAT(' Factures : ', COUNT(*)) FROM factures
+-- UNION SELECT CONCAT(' Paiements : ', COUNT(*)) FROM paiements
+-- UNION SELECT CONCAT(' Rendez-vous : ', COUNT(*)) FROM rendez_vous;
+
+-- SELECT '==================================================' as '';
+-- SELECT ' SITUATION FINANCIÈRE' as '';
+-- SELECT CONCAT('Total facturé : ', FORMAT(SUM(montant), 0), ' FCFA') FROM factures
+-- UNION SELECT CONCAT('Total payé : ', FORMAT(SUM(CASE WHEN payee=1 THEN montant ELSE 0 END), 0), ' FCFA') FROM factures
+-- UNION SELECT CONCAT('Total impayé : ', FORMAT(SUM(CASE WHEN payee=0 THEN montant ELSE 0 END), 0), ' FCFA') FROM factures;
+
+-- SELECT '==================================================' as '';
+-- SELECT ' INFORMATIONS DE CONNEXION' as '';
+-- SELECT 'Email : junior@hopital.com | Mot de passe : password123 | Rôle : Administrateur' as admin
+-- UNION SELECT 'Email : allegresse@hopital.com | Mot de passe : password123 | Rôle : Médecin'
+-- UNION SELECT 'Email : miracle@hopital.com | Mot de passe : password123 | Rôle : Infirmier'
+-- UNION SELECT 'Email : marino@gmail.com | Mot de passe : password123 | Rôle : Patient (TOUT PAYÉ)'
+-- UNION SELECT 'Email : patient.nonpaye@hopital.com | Mot de passe : password123 | Rôle : Patient (RIEN PAYÉ)';
+
+-- SELECT '==================================================' as '';
+-- SELECT 'BASE DE DONNÉES PRÊTE À L\'EMPLOI !' as '';
+-- SELECT '==================================================' as '';
